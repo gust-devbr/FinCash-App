@@ -19,13 +19,19 @@ class AuthController extends ChangeNotifier {
 
   AuthController(this.storage);
 
-  // Verifica a sessão ao iniciar o aplicativo
   Future<void> initialize() async {
     try {
+      final accessToken = await storage.getAccessToken();
+
+      if (accessToken == null) {
+        isAuthenticated = false;
+        return;
+      }
+
       user = await userService.getUser();
       isAuthenticated = user != null;
-    } on DioException catch (e) {
-      print(ApiErrorHandler.getMessage(e));
+    } catch (e) {
+      debugPrint('Erro ao restaurar sessão: $e');
       user = null;
       isAuthenticated = false;
     } finally {
@@ -34,7 +40,6 @@ class AuthController extends ChangeNotifier {
     }
   }
 
-  // Após login
   Future<void> login({
     required String accessToken,
     required String refreshToken,
@@ -42,17 +47,23 @@ class AuthController extends ChangeNotifier {
     isLoading = true;
     notifyListeners();
 
-    await storage.saveTokens(
-      accessToken: accessToken,
-      refreshToken: refreshToken,
-    );
-
     try {
+      await storage.saveTokens(
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+      );
+
       user = await userService.getUser();
+
+      if (user == null) {
+        throw Exception('Não foi possível carregar o usuário.');
+      }
+
       isAuthenticated = true;
     } catch (e) {
       user = null;
       isAuthenticated = false;
+      await storage.deleteTokens();
       rethrow;
     } finally {
       isLoading = false;
@@ -60,11 +71,12 @@ class AuthController extends ChangeNotifier {
     }
   }
 
-  // Logout
   Future<void> logout() async {
     await storage.deleteTokens();
 
+    user = null;
     isAuthenticated = false;
+
     notifyListeners();
   }
 }
