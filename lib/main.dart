@@ -1,3 +1,4 @@
+import 'package:fincash/modules/settings/services/settings_service.dart';
 import 'package:flutter_query/flutter_query.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/material.dart';
@@ -39,9 +40,16 @@ void main() async {
 
   await authController.initialize();
 
+  if (authController.isAuthenticated) {
+    final settingsService = SettingsService();
+    final settings = await settingsService.getSettings();
+    ThemeController.instace.setTheme(settings.theme);
+  }
+
   runApp(
     QueryClientProvider(
       create: (context) => QueryConfig.create(),
+
       child: MainApp(),
     ),
   );
@@ -61,11 +69,10 @@ class MainApp extends StatelessWidget {
           navigatorKey: navigatorKey,
           debugShowCheckedModeBanner: false,
           title: 'Finance App',
-          theme: ThemeController.instace.isDarkTheme
-              ? AppTheme.dark
-              : AppTheme.light,
+          theme: AppTheme.light,
+          darkTheme: AppTheme.dark,
 
-          themeMode: ThemeMode.system,
+          themeMode: ThemeController.instace.themeMode,
 
           onGenerateRoute: (settings) {
             final privateRoutes = [

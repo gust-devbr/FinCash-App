@@ -1,5 +1,4 @@
 import 'package:fincash/modules/transaction/model/transaction_type.dart';
-import 'package:fincash/modules/transaction/utils/transaction_type_extension.dart';
 
 class CreateTransactionDto {
   final String title;
