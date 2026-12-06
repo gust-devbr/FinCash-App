@@ -1,3 +1,4 @@
+import 'package:fincash/modules/category/model/category.dart';
 import 'package:fincash/modules/settings/services/settings_service.dart';
 import 'package:flutter_query/flutter_query.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -21,14 +22,13 @@ import './widgets/layout/root_layout.dart';
 import './screens/private/tabs/profile_screen.dart';
 
 import './screens/private/stack/account_screen.dart';
+import './screens/private/stack/update_category_screen.dart';
 import './screens/private/stack/change_password_screen.dart';
 import './screens/private/stack/create_category_screen.dart';
 import './screens/private/stack/create_transaction_screen.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
-
 final authStorage = AuthStorage();
-
 final authController = AuthController(authStorage);
 
 void main() async {
@@ -87,51 +87,44 @@ class MainApp extends StatelessWidget {
               return MaterialPageRoute(builder: (_) => const WelcomeScreen());
             }
 
-            switch (settings.name) {
-              case '/welcome':
-                return MaterialPageRoute(builder: (_) => const WelcomeScreen());
-
-              case '/login':
-                return MaterialPageRoute(builder: (_) => const LoginScreen());
-
-              case '/register':
-                return MaterialPageRoute(
-                  builder: (_) => const RegisterScreen(),
-                );
-
-              case '/home':
-                final index = settings.arguments as int? ?? 0;
-                return MaterialPageRoute(
-                  builder: (_) => RootLayout(initialIndex: index),
-                );
-
-              case '/profile':
-                return MaterialPageRoute(builder: (_) => const ProfileScreen());
-
-              case '/account':
-                return MaterialPageRoute(builder: (_) => const AccountScreen());
-
-              case '/create-transaction':
-                return MaterialPageRoute(
-                  builder: (_) => const CreateTransactionScreen(),
-                );
-
-              case '/create-category':
-                return MaterialPageRoute(
-                  builder: (_) => const CreateCategoryScreen(),
-                );
-
-              case '/change-password':
-                return MaterialPageRoute(
-                  builder: (_) => const ChangePasswordScreen(),
-                );
-
-              default:
-                return null;
-            }
+            final route = routes[settings.name];
+            return route?.call(settings);
           },
         );
       },
     );
   }
 }
+
+final Map<String, Route Function(RouteSettings)> routes = {
+  '/welcome': (_) => MaterialPageRoute(builder: (_) => const WelcomeScreen()),
+
+  '/login': (_) => MaterialPageRoute(builder: (_) => const LoginScreen()),
+
+  '/register': (_) => MaterialPageRoute(builder: (_) => const RegisterScreen()),
+
+  '/home': (settings) {
+    final index = settings.arguments as int? ?? 0;
+    return MaterialPageRoute(builder: (_) => RootLayout(initialIndex: index));
+  },
+
+  '/profile': (_) => MaterialPageRoute(builder: (_) => const ProfileScreen()),
+
+  '/account': (_) => MaterialPageRoute(builder: (_) => const AccountScreen()),
+
+  '/create-transaction': (_) =>
+      MaterialPageRoute(builder: (_) => const CreateTransactionScreen()),
+
+  '/create-category': (_) =>
+      MaterialPageRoute(builder: (_) => const CreateCategoryScreen()),
+
+  '/change-password': (_) =>
+      MaterialPageRoute(builder: (_) => const ChangePasswordScreen()),
+
+  '/update-category': (settings) {
+    final category = settings.arguments as Category;
+    return MaterialPageRoute(
+      builder: (_) => UpdateCategoryScreen(category: category),
+    );
+  },
+};

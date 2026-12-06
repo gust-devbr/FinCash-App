@@ -56,7 +56,13 @@ class CategoryItem extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               IconButton(
-                onPressed: () async {},
+                onPressed: () {
+                  Navigator.pushNamed(
+                    context,
+                    '/update-category',
+                    arguments: category,
+                  );
+                },
                 icon: Icon(Icons.edit_outlined),
               ),
 

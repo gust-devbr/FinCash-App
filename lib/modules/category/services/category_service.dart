@@ -1,5 +1,7 @@
-import '../../../core/api/dio_client.dart';
+import 'package:fincash/core/api/dio_client.dart';
+
 import '../dto/create_category.dto.dart';
+import '../dto/update_category.dto.dart';
 import '../model/category.dart';
 
 class CategoryService {
@@ -7,10 +9,13 @@ class CategoryService {
 
   Future<List<Category>> getCategories() async {
     final response = await _dio.get('/categories');
-
     final List<dynamic> data = response.data['data']['categories'];
 
     return data.map((item) => Category.fromJson(item)).toList();
+  }
+
+  Future<void> updateCategory(UpdateCategoryDto dto) async {
+    await _dio.put("/categories/${dto.id}", data: dto.toJson());
   }
 
   Future<void> createCategory(CreateCategoryDto dto) async {
