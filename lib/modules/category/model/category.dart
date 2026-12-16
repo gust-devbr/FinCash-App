@@ -1,3 +1,5 @@
+import './category_progress.dart';
+
 class Category {
   final String id;
   final String name;
@@ -5,6 +7,7 @@ class Category {
   final String icon;
   final int transactionCount;
   final int totalAmount;
+  final CategoryProgress progress;
 
   Category({
     required this.id,
@@ -13,6 +16,7 @@ class Category {
     required this.icon,
     required this.transactionCount,
     required this.totalAmount,
+    required this.progress,
   });
 
   factory Category.fromJson(Map<String, dynamic> json) {
@@ -23,6 +27,7 @@ class Category {
       icon: json['icon'],
       transactionCount: (json['transactionCount'] as num).toInt(),
       totalAmount: (json['totalAmount'] as num).toInt(),
+      progress: CategoryProgress.fromJson(json['progress']),
     );
   }
 
