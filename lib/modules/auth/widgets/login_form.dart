@@ -1,12 +1,14 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
-import 'package:dio/dio.dart';
+
+import '../dto/sign_in.dto.dart';
+import '../mutation/auth_mutations.dart';
 
 import 'package:fincash/utils/snackbar.dart';
 import 'package:fincash/utils/api_error_handler.dart';
 
-import 'package:fincash/modules/auth/dto/sign_in.dto.dart';
-import 'package:fincash/modules/auth/mutation/auth_mutations.dart';
+import 'package:fincash/widgets/common/loading_button.dart';
 
 class LoginForm extends HookWidget {
   const LoginForm({super.key});
@@ -98,22 +100,10 @@ class LoginForm extends HookWidget {
 
         const SizedBox(height: 20),
 
-        SizedBox(
-          width: double.infinity,
-          child: ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: colorScheme.primary,
-              foregroundColor: colorScheme.onPrimary,
-              padding: const EdgeInsets.symmetric(vertical: 15),
-            ),
-            onPressed: signInMutation.isPending ? null : handleLogin,
-            child: signInMutation.isPending
-                ? CircularProgressIndicator(color: colorScheme.onPrimary)
-                : const Text(
-                    'Entrar',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                  ),
-          ),
+        LoadingButton(
+          isLoading: signInMutation.isPending,
+          onPressed: handleLogin,
+          label: 'Entrar',
         ),
       ],
     );

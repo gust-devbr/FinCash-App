@@ -6,9 +6,10 @@ import 'package:dio/dio.dart';
 
 import 'package:fincash/utils/snackbar.dart';
 import 'package:fincash/utils/api_error_handler.dart';
+import 'package:fincash/widgets/common/loading_button.dart';
 
-import 'package:fincash/modules/auth/dto/register.dto.dart';
-import 'package:fincash/modules/auth/mutation/auth_mutations.dart';
+import '../dto/register.dto.dart';
+import '../mutation/auth_mutations.dart';
 
 class RegisterForm extends HookWidget {
   const RegisterForm({super.key});
@@ -23,7 +24,7 @@ class RegisterForm extends HookWidget {
 
     final showPass = useState(true);
 
-    Future<void> handleLogin() async {
+    Future<void> handleRegister() async {
       final name = _nameController.text.trim();
       final email = _emailController.text.trim();
       final password = _passwordController.text;
@@ -121,25 +122,10 @@ class RegisterForm extends HookWidget {
 
             const SizedBox(height: 20),
 
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: colorScheme.primary,
-                  foregroundColor: colorScheme.onPrimary,
-                  padding: EdgeInsets.fromLTRB(0, 15, 0, 15),
-                ),
-                onPressed: handleLogin,
-                child: registerMutation.isPending
-                    ? CircularProgressIndicator(color: colorScheme.onPrimary)
-                    : const Text(
-                        'Criar conta',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-              ),
+            LoadingButton(
+              isLoading: registerMutation.isPending,
+              onPressed: handleRegister,
+              label: 'Criar conta',
             ),
           ],
         );

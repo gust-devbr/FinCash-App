@@ -11,6 +11,8 @@ import 'package:fincash/modules/category/widgets/category_select.dart';
 import 'package:fincash/utils/snackbar.dart';
 import 'package:flutter_query/flutter_query.dart';
 
+import 'package:fincash/widgets/common/loading_button.dart';
+
 class CreateTransactionScreen extends HookWidget {
   const CreateTransactionScreen({super.key});
 
@@ -65,103 +67,126 @@ class CreateTransactionScreen extends HookWidget {
       Navigator.pop(context);
     }
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Nova Transação')),
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
 
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: titleController,
-              decoration: InputDecoration(
-                label: Text('Título da transação'),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Nova Transação')),
 
-            TextField(
-              controller: amountController,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              decoration: const InputDecoration(
-                labelText: 'Valor',
-                prefixText: 'R\$ ',
-                border: OutlineInputBorder(),
-              ),
-            ),
-
-            const SizedBox(height: 16),
-
-            const Text('Tipo da transação'),
-
-            const SizedBox(height: 8),
-
-            DropdownButtonFormField<TransactionType>(
-              initialValue: selectedType.value,
-              decoration: const InputDecoration(border: OutlineInputBorder()),
-              items: TransactionType.values.map((type) {
-                return DropdownMenuItem(
-                  value: type,
-                  child: Text(
-                    type == TransactionType.income ? 'Receita' : 'Despesa',
-                  ),
-                );
-              }).toList(),
-              onChanged: (value) {
-                if (value != null) {
-                  selectedType.value = value;
-                }
-              },
-            ),
-
-            const SizedBox(height: 16),
-
-            const Text('Categoria'),
-
-            const SizedBox(height: 8),
-
-            // Exemplo considerando que a query retorna uma lista de categorias.
-            switch (categoriesQuery) {
-              QueryPending() => const Center(
-                child: CircularProgressIndicator(),
-              ),
-
-              QueryError(:final error) => Text('Erro: $error'),
-
-              QuerySuccess(:final data) => CategorySelect(
-                categories: data,
-                selectedCategoryId: selectedCategoryId.value,
-                onChanged: (value) {
-                  selectedCategoryId.value = value;
-                },
-              ),
-            },
-          ],
-        ),
-      ),
-
-      bottomNavigationBar: SafeArea(
-        child: Padding(
+        body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
-          child: SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: ElevatedButton(
-              onPressed: createTransactionFn.isPending ? null : handleCreate,
-              child: createTransactionFn.isPending
-                  ? CircularProgressIndicator()
-                  : const Text('Salvar Transação'),
+          child: Column(
+            spacing: 16,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _titleField(controller: titleController),
+
+              _amountField(controller: amountController),
+
+              _categorySelectField(selectedType: selectedType),
+
+              // Exemplo considerando que a query retorna uma lista de categorias.
+              switch (categoriesQuery) {
+                QueryPending() => const Center(
+                  child: CircularProgressIndicator(),
+                ),
+
+                QueryError(:final error) => Text('Erro: $error'),
+
+                QuerySuccess(:final data) => CategorySelect(
+                  categories: data,
+                  selectedCategoryId: selectedCategoryId.value,
+                  onChanged: (value) {
+                    selectedCategoryId.value = value;
+                  },
+                ),
+              },
+            ],
+          ),
+        ),
+
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: LoadingButton(
+              isLoading: createTransactionFn.isPending,
+              onPressed: handleCreate,
+              label: 'Salvar transação',
             ),
           ),
         ),
       ),
     );
   }
+}
+
+Widget _titleField({required TextEditingController controller}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 5,
+    children: [
+      _fieldLabel(text: 'Título'),
+
+      TextField(
+        controller: controller,
+        decoration: InputDecoration(
+          hint: Text('Título da transação'),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      ),
+    ],
+  );
+}
+
+Widget _amountField({required TextEditingController controller}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 5,
+    children: [
+      _fieldLabel(text: 'Valor'),
+
+      TextField(
+        controller: controller,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        decoration: InputDecoration(
+          prefixText: 'R\$',
+          border: OutlineInputBorder(),
+        ),
+      ),
+    ],
+  );
+}
+
+Widget _categorySelectField({
+  required ValueNotifier<TransactionType> selectedType,
+}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 5,
+    children: [
+      DropdownButtonFormField<TransactionType>(
+        initialValue: selectedType.value,
+        decoration: const InputDecoration(border: OutlineInputBorder()),
+        items: TransactionType.values.map((type) {
+          return DropdownMenuItem(
+            value: type,
+            child: Text(type == TransactionType.income ? 'Receita' : 'Despesa'),
+          );
+        }).toList(),
+        onChanged: (value) {
+          if (value != null) {
+            selectedType.value = value;
+          }
+        },
+      ),
+    ],
+  );
+}
+
+Widget _fieldLabel({required String text}) {
+  return Text(
+    text,
+    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+  );
 }

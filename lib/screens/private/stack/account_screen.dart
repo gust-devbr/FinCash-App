@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
+import 'package:fincash/modules/user/model/user.dart';
 import 'package:fincash/modules/user/queries/user_query.dart';
 import 'package:fincash/modules/user/dto/update-user.dto.dart';
 import 'package:fincash/modules/user/mutations/update_user_mutation.dart';
@@ -9,6 +10,8 @@ import 'package:fincash/modules/user/mutations/update_user_mutation.dart';
 import 'package:fincash/utils/snackbar.dart';
 import 'package:fincash/utils/api_error_handler.dart';
 import 'package:fincash/utils/get_avatar_initials.dart';
+
+import 'package:fincash/widgets/common/loading_button.dart';
 
 class AccountScreen extends HookWidget {
   const AccountScreen({super.key});
@@ -95,88 +98,39 @@ class AccountScreen extends HookWidget {
               spacing: 10,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                SizedBox(
-                  width: 80,
-                  height: 80,
-                  child: CircleAvatar(
-                    backgroundColor: colorScheme.primary,
-                    foregroundColor: colorScheme.onPrimary,
-                    child: Text(
-                      getAvatarInitials(user!.name),
-                      style: TextStyle(
-                        fontSize: 40,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                ),
+                _userAvatar(colorScheme: colorScheme, user: user),
 
                 const SizedBox(height: 20),
 
-                TextField(
+                _field(
                   controller: nameController,
-                  keyboardType: TextInputType.name,
-                  decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.fromLTRB(16, 22, 16, 22),
-                    label: Text('Alterar seu nome'),
-                  ),
+                  label: 'Altera seu nome',
+                  inputType: TextInputType.name,
                 ),
 
                 const SizedBox(height: 10),
 
-                TextField(
+                _field(
                   controller: emailController,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: InputDecoration(
-                    contentPadding: const EdgeInsets.fromLTRB(16, 22, 16, 22),
-                    label: Text('Alterar seu e-mail'),
-                  ),
+                  label: 'Altera seu e-mail',
+                  inputType: TextInputType.emailAddress,
                 ),
 
                 const SizedBox(height: 10),
 
-                ListTile(
-                  tileColor: colorScheme.onPrimary,
-                  contentPadding: const EdgeInsets.all(8),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadiusGeometry.circular(16),
-                  ),
-                  onTap: () => Navigator.pushNamed(context, '/change-password'),
-                  leading: CircleAvatar(child: Icon(Icons.lock_outline)),
-                  title: Text('Alterar senha'),
-                  trailing: Icon(Icons.chevron_right, size: 28),
+                _toChangePasswordItem(
+                  colorScheme: colorScheme,
+                  onPressed: () =>
+                      Navigator.pushNamed(context, '/change-password'),
                 ),
 
                 const SizedBox(height: 30),
 
-                SizedBox(
-                  width: double.infinity,
-                  child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: colorScheme.primary,
-                      padding: const EdgeInsets.all(18),
-                    ),
-                    onPressed: updateUserMutation.isPending || !hasChanges
-                        ? null
-                        : handleUpdate,
-                    child: updateUserMutation.isPending
-                        ? SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: colorScheme.onPrimary,
-                            ),
-                          )
-                        : Text(
-                            'Salvar alterações',
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                              color: colorScheme.onPrimary,
-                            ),
-                          ),
-                  ),
+                LoadingButton(
+                  isLoading: updateUserMutation.isPending,
+                  isDisabled: !hasChanges,
+                  onPressed: handleUpdate,
+                  label: 'Salvar alterações',
                 ),
               ],
             ),
@@ -185,4 +139,52 @@ class AccountScreen extends HookWidget {
       ),
     );
   }
+}
+
+Widget _userAvatar({required ColorScheme colorScheme, required User? user}) {
+  return SizedBox(
+    width: 80,
+    height: 80,
+    child: CircleAvatar(
+      backgroundColor: colorScheme.primary,
+      foregroundColor: colorScheme.onPrimary,
+      child: Text(
+        getAvatarInitials(user!.name),
+        style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold),
+      ),
+    ),
+  );
+}
+
+Widget _toChangePasswordItem({
+  required ColorScheme colorScheme,
+  required Function onPressed,
+}) {
+  return ListTile(
+    tileColor: colorScheme.onPrimary,
+    contentPadding: const EdgeInsets.all(8),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadiusGeometry.circular(16),
+    ),
+    onTap: () => onPressed(),
+    leading: CircleAvatar(child: Icon(Icons.lock_outline)),
+    title: Text('Alterar senha'),
+    trailing: Icon(Icons.chevron_right, size: 28),
+  );
+}
+
+Widget _field({
+  required TextEditingController controller,
+  required String label,
+  required TextInputType inputType,
+}) {
+  return TextField(
+    controller: controller,
+    autofocus: false,
+    keyboardType: inputType,
+    decoration: InputDecoration(
+      contentPadding: const EdgeInsets.fromLTRB(16, 22, 16, 22),
+      label: Text(label),
+    ),
+  );
 }

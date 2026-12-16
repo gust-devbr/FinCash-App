@@ -10,6 +10,8 @@ import 'package:fincash/modules/category/widgets/category_icon_picker.dart';
 import 'package:fincash/utils/convert_colors.dart';
 import 'package:fincash/utils/snackbar.dart';
 
+import 'package:fincash/widgets/common/loading_button.dart';
+
 class UpdateCategoryScreen extends HookWidget {
   final Category category;
 
@@ -66,37 +68,15 @@ class UpdateCategoryScreen extends HookWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            TextField(
-              controller: nameController,
-              decoration: InputDecoration(
-                label: Text('Nome da categoria'),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-            ),
+            _nameField(controller: nameController),
 
             const SizedBox(height: 24),
 
-            const Text('Cor da categoria'),
-
-            CategoryColorPicker(
-              selectedColor: selectedColor.value,
-              onColorSelected: (color) {
-                selectedColor.value = color;
-              },
-            ),
+            _colorSelector(selectedColor: selectedColor),
 
             const SizedBox(height: 24),
 
-            const Text('Ícone da categoria'),
-
-            CategoryIconPicker(
-              selectedIcon: selectedIcon.value,
-              onIconSelected: (icon) {
-                selectedIcon.value = icon;
-              },
-            ),
+            _iconSelector(selectedIcon: selectedIcon),
           ],
         ),
       ),
@@ -104,18 +84,90 @@ class UpdateCategoryScreen extends HookWidget {
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: SizedBox(
-            width: double.infinity,
-            height: 50,
-            child: ElevatedButton(
-              onPressed: handleUpdate,
-              child: updateCategoryMutation.isPending
-                  ? CircularProgressIndicator()
-                  : const Text('Salvar Categoria'),
-            ),
+          child: LoadingButton(
+            isLoading: updateCategoryMutation.isPending,
+            onPressed: handleUpdate,
+            label: 'Salvar categoria',
           ),
         ),
       ),
     );
   }
+}
+
+Widget _nameField({required TextEditingController controller}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 5,
+    children: [
+      _fieldLabel(text: 'Nome'),
+      TextField(
+        controller: controller,
+        decoration: InputDecoration(
+          hint: Text('Nome da categoria'),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      ),
+    ],
+  );
+}
+
+Widget _colorSelector({required ValueNotifier<Color> selectedColor}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 5,
+    children: [
+      _fieldLabel(text: 'Cor'),
+
+      CategoryColorPicker(
+        selectedColor: selectedColor.value,
+        onColorSelected: (color) {
+          selectedColor.value = color;
+        },
+      ),
+    ],
+  );
+}
+
+Widget _iconSelector({required ValueNotifier<String> selectedIcon}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    spacing: 5,
+    children: [
+      _fieldLabel(text: 'Ícone'),
+
+      CategoryIconPicker(
+        selectedIcon: selectedIcon.value,
+        onIconSelected: (icon) {
+          selectedIcon.value = icon;
+        },
+      ),
+    ],
+  );
+}
+
+// Widget _goalField({required TextEditingController controller}) {
+//   return Column(
+//     crossAxisAlignment: CrossAxisAlignment.start,
+//     spacing: 5,
+//     children: [
+//       _fieldLabel(text: 'Meta'),
+//       TextField(
+//         controller: controller,
+//         keyboardType: const TextInputType.numberWithOptions(decimal: true),
+//         decoration: InputDecoration(
+//           hintText: 'Ex.: 300,00',
+//           prefixText: 'R\$ ',
+//           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+//         ),
+//       ),
+//     ],
+//   );
+// }
+
+Widget _fieldLabel({required String text}) {
+  return Text(
+    text,
+    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+  );
 }

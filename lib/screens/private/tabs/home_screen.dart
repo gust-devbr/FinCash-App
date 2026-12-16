@@ -24,46 +24,16 @@ class HomeScreen extends HookWidget {
     }
 
     // Erro ao carregar transações
-    if (query.isError) {
-      return Scaffold(
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('Erro ao carregar resumo financeiro'),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: () => query.refetch(),
-                child: const Text('Tentar novamente'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
+    if (query.isError) _refreshWidget(onPressed: query.refetch);
 
     final data = query.dataOrNull?.data;
-
     final summary = data?.summary;
-
     final transactions = data?.transactions ?? [];
 
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.transparent,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Olá, ${userQuery.dataOrNull?.name ?? 'Usuário'}',
-              style: const TextStyle(fontSize: 16),
-            ),
-            const Text(
-              'FinCash',
-              style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
-            ),
-          ],
-        ),
+        title: _appBarTitle(name: userQuery.dataOrNull?.name ?? 'Usuário'),
         actions: <Widget>[const HomeScreenMenu()],
       ),
 
@@ -94,4 +64,35 @@ class HomeScreen extends HookWidget {
       ),
     );
   }
+}
+
+Widget _refreshWidget({required Function onPressed}) {
+  return Scaffold(
+    body: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('Erro ao carregar resumo financeiro'),
+          const SizedBox(height: 12),
+          ElevatedButton(
+            onPressed: () => onPressed(),
+            child: const Text('Tentar novamente'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+Widget _appBarTitle({required String? name}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('Olá, $name', style: const TextStyle(fontSize: 16)),
+      const Text(
+        'FinCash',
+        style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+      ),
+    ],
+  );
 }

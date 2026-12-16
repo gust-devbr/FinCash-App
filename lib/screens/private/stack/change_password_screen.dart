@@ -8,6 +8,8 @@ import 'package:fincash/utils/snackbar.dart';
 import 'package:fincash/modules/user/mutations/change_password_mutation.dart';
 import 'package:fincash/modules/user/dto/change-password.dto.dart';
 
+import 'package:fincash/widgets/common/loading_button.dart';
+
 class ChangePasswordScreen extends HookWidget {
   const ChangePasswordScreen({super.key});
 
@@ -114,34 +116,10 @@ class ChangePasswordScreen extends HookWidget {
                 ),
               ),
 
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: colorScheme.primary,
-                    padding: const EdgeInsets.all(18),
-                  ),
-                  onPressed: changePasswordMutation.isPending
-                      ? null
-                      : handleChange,
-                  child: changePasswordMutation.isPending
-                      ? SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: colorScheme.onPrimary,
-                          ),
-                        )
-                      : Text(
-                          'Salvar nova senha',
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.bold,
-                            color: colorScheme.onPrimary,
-                          ),
-                        ),
-                ),
+              LoadingButton(
+                isLoading: changePasswordMutation.isPending,
+                onPressed: handleChange,
+                label: 'Salvar nova senha',
               ),
             ],
           ),

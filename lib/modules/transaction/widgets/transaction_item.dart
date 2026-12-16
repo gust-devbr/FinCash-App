@@ -68,7 +68,6 @@ class TransactionItem extends StatelessWidget {
 
     return ListView.separated(
       shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
       separatorBuilder: (_, _) => const SizedBox(height: 8),
 
       itemCount: transactions.length,
@@ -82,14 +81,9 @@ class TransactionItem extends StatelessWidget {
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadiusGeometry.circular(15),
             ),
-            leading: Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: transactionColor[transaction.type],
-                borderRadius: BorderRadius.circular(12),
-              ),
 
+            leading: _tileLeading(
+              color: transactionColor[transaction.type],
               child: transactionIcon[transaction.type],
             ),
 
@@ -113,4 +107,17 @@ class TransactionItem extends StatelessWidget {
       },
     );
   }
+}
+
+Widget _tileLeading({required Color? color, required Widget? child}) {
+  return Container(
+    width: 44,
+    height: 44,
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(12),
+    ),
+
+    child: child,
+  );
 }

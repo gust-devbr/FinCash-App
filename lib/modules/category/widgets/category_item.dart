@@ -19,6 +19,8 @@ class CategoryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     if (categories.isEmpty) {
       return const Center(child: Text('Nenhuma categoria encontrada'));
     }
@@ -95,15 +97,7 @@ class CategoryItem extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(icon, color: color),
-                  ),
+                  _categoryIcon(color: color, icon: icon),
                   const SizedBox(height: 10),
                   Text(
                     category.name,
@@ -115,21 +109,9 @@ class CategoryItem extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text(
-                    'Valor total',
-                    style: TextStyle(
-                      fontSize: 11,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  Text(
-                    AppFormatters.formatCurrency(category.totalAmount),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
+                  _categoryAmount(
+                    colorScheme: colorScheme,
+                    amount: category.totalAmount,
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -165,28 +147,7 @@ class CategoryItem extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 8),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: goalReached
-                          ? Colors.red.withValues(alpha: 0.12)
-                          : color.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      goalReached ? 'Meta batida' : 'Meta não batida',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.bold,
-                        color: goalReached ? Colors.red : color,
-                      ),
-                    ),
-                  ),
+                  _categoryGoal(goalReached: goalReached, color: color),
                 ],
               ),
             ),
@@ -195,4 +156,58 @@ class CategoryItem extends StatelessWidget {
       },
     );
   }
+}
+
+Widget _categoryIcon({required Color color, required IconData icon}) {
+  return Container(
+    width: 44,
+    height: 44,
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: 0.15),
+      borderRadius: BorderRadius.circular(12),
+    ),
+    child: Icon(icon, color: color),
+  );
+}
+
+Widget _categoryAmount({
+  required ColorScheme colorScheme,
+  required int amount,
+}) {
+  return Column(
+    children: [
+      Text(
+        'Valor total',
+        style: TextStyle(fontSize: 11, color: colorScheme.onSurfaceVariant),
+      ),
+      Text(
+        AppFormatters.formatCurrency(amount),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+      ),
+    ],
+  );
+}
+
+Widget _categoryGoal({required bool goalReached, required Color color}) {
+  return Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+    decoration: BoxDecoration(
+      color: goalReached
+          ? Colors.red.withValues(alpha: 0.12)
+          : color.withValues(alpha: 0.12),
+      borderRadius: BorderRadius.circular(8),
+    ),
+    child: Text(
+      goalReached ? 'Meta batida' : 'Meta não batida',
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.bold,
+        color: goalReached ? Colors.red : color,
+      ),
+    ),
+  );
 }

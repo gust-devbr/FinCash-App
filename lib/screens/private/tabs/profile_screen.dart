@@ -97,35 +97,20 @@ class ProfileScreen extends HookWidget {
                       itemBuilder: (context, index) {
                         final item = accountItems[index];
 
-                        return _AccountItems(
+                        return _accountItems(
                           icon: item['icon'],
                           label: item['label'],
                           onPressed: item['onPressed'],
+                          colorScheme: Theme.of(context).colorScheme,
                         );
                       },
                     ),
 
                     const SizedBox(height: 18),
 
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        padding: const EdgeInsets.all(16),
-                      ),
-                      onPressed: logoutMutation.isPending ? null : handleLogout,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        spacing: 10,
-                        children: [
-                          Icon(Icons.logout, size: 22),
-                          Text(
-                            'Sair da conta',
-                            style: TextStyle(
-                              fontSize: 17,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ],
-                      ),
+                    _logoutButton(
+                      isLoading: logoutMutation.isPending,
+                      onPressed: handleLogout,
                     ),
                   ],
                 ),
@@ -138,35 +123,43 @@ class ProfileScreen extends HookWidget {
   }
 }
 
-class _AccountItems extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Function onPressed;
+Widget _accountItems({
+  required IconData icon,
+  required String label,
+  required Function onPressed,
+  required ColorScheme colorScheme,
+}) {
+  return ListTile(
+    tileColor: colorScheme.onPrimary,
+    contentPadding: const EdgeInsets.all(8),
+    shape: RoundedRectangleBorder(
+      borderRadius: BorderRadiusGeometry.circular(16),
+    ),
 
-  const _AccountItems({
-    required this.icon,
-    required this.onPressed,
-    required this.label,
-  });
+    onTap: () => onPressed(),
 
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
+    leading: CircleAvatar(child: Icon(icon)),
 
-    return ListTile(
-      tileColor: colorScheme.onPrimary,
-      contentPadding: const EdgeInsets.all(8),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadiusGeometry.circular(16),
-      ),
+    title: Text(label),
 
-      onTap: () => onPressed(),
+    trailing: Icon(Icons.chevron_right, size: 28),
+  );
+}
 
-      leading: CircleAvatar(child: Icon(icon)),
-
-      title: Text(label),
-
-      trailing: Icon(Icons.chevron_right, size: 28),
-    );
-  }
+Widget _logoutButton({required bool isLoading, required Function onPressed}) {
+  return ElevatedButton(
+    style: ElevatedButton.styleFrom(padding: const EdgeInsets.all(16)),
+    onPressed: isLoading ? null : () => onPressed(),
+    child: Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      spacing: 10,
+      children: [
+        Icon(Icons.logout, size: 22),
+        Text(
+          'Sair da conta',
+          style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+        ),
+      ],
+    ),
+  );
 }
