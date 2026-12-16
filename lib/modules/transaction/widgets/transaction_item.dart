@@ -31,6 +31,18 @@ class TransactionItem extends StatelessWidget {
             child: Wrap(
               children: [
                 ListTile(
+                  leading: const Icon(Icons.edit_outlined),
+                  title: const Text('Editar'),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.pushNamed(
+                      context,
+                      '/update-transaction',
+                      arguments: transaction,
+                    );
+                  },
+                ),
+                ListTile(
                   leading: const Icon(Icons.delete, color: Colors.red),
                   title: const Text(
                     'Excluir',

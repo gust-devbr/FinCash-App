@@ -3,6 +3,7 @@ import 'package:fincash/modules/transaction/dto/transaction_response.dto.dart';
 
 import '../../../core/api/dio_client.dart';
 import '../dto/create_transaction.dto.dart';
+import '../dto/update_transaction.dto.dart';
 
 class TransactionService {
   final _dio = DioClient.dio;
@@ -18,6 +19,10 @@ class TransactionService {
 
   Future<void> createTransaction(CreateTransactionDto dto) async {
     await _dio.post('/transactions', data: dto.toJson());
+  }
+
+  Future<void> updateTransaction(UpdateTransactionDto dto) async {
+    await _dio.put('/transactions/${dto.id}', data: dto.toJson());
   }
 
   Future<void> deleteTransaction(String id) async {

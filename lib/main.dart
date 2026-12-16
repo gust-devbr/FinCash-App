@@ -1,8 +1,10 @@
-import 'package:fincash/modules/category/model/category.dart';
-import 'package:fincash/modules/settings/services/settings_service.dart';
 import 'package:flutter_query/flutter_query.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter/material.dart';
+
+import 'package:fincash/modules/category/model/category.dart';
+import 'package:fincash/modules/transaction/model/transaction.dart';
+import 'package:fincash/modules/settings/services/settings_service.dart';
 
 import './core/theme/app_theme.dart';
 import './core/query/query_config.dart';
@@ -26,6 +28,7 @@ import './screens/private/stack/update_category_screen.dart';
 import './screens/private/stack/change_password_screen.dart';
 import './screens/private/stack/create_category_screen.dart';
 import './screens/private/stack/create_transaction_screen.dart';
+import './screens/private/stack/update_transaction_screen.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 final authStorage = AuthStorage();
@@ -114,6 +117,13 @@ final Map<String, Route Function(RouteSettings)> routes = {
 
   '/create-transaction': (_) =>
       MaterialPageRoute(builder: (_) => const CreateTransactionScreen()),
+
+  '/update-transaction': (settings) {
+    final transaction = settings.arguments as Transaction;
+    return MaterialPageRoute(
+      builder: (_) => UpdateTransactionScreen(transaction: transaction),
+    );
+  },
 
   '/create-category': (_) =>
       MaterialPageRoute(builder: (_) => const CreateCategoryScreen()),
