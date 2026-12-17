@@ -1,9 +1,12 @@
-import 'package:fincash/modules/transaction/mutation/transaction_mutations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:flutter_query/flutter_query.dart';
 
+import 'package:fincash/modules/transaction/widgets/transaction_type_filter.dart';
+import 'package:fincash/modules/transaction/model/transaction_type.dart';
 import 'package:fincash/modules/transaction/widgets/transaction_item.dart';
+
+import 'package:fincash/modules/transaction/mutation/transaction_mutations.dart';
 import 'package:fincash/modules/transaction/queries/transaction_queries.dart';
 
 class TransactionsScreen extends HookWidget {
@@ -11,8 +14,23 @@ class TransactionsScreen extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
+    final selectedType = useState<FilterTypes>(FilterTypes.all);
+
     final data = useTransactionsQuery();
     final deleteTransactionFn = useDeleteTransactionMutation();
+
+    final transactions = data.dataOrNull?.data?.transactions ?? [];
+
+    final filtered = transactions.where((transaction) {
+      switch (selectedType.value) {
+        case FilterTypes.all:
+          return true;
+        case FilterTypes.expense:
+          return transaction.type == TransactionType.fromApi("EXPENSE");
+        case FilterTypes.income:
+          return transaction.type == TransactionType.fromApi("INCOME");
+      }
+    }).toList();
 
     return Scaffold(
       appBar: AppBar(
@@ -26,24 +44,36 @@ class TransactionsScreen extends HookWidget {
       body: SafeArea(
         child: Padding(
           padding: EdgeInsetsGeometry.all(16),
-          child: switch (data) {
-            QueryPending() => const Center(child: CircularProgressIndicator()),
+          child: Column(
+            spacing: 20,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TransactionTypeFilter(
+                selectedType: selectedType.value,
+                onChanged: (type) {
+                  selectedType.value = type;
+                },
+              ),
 
-            QueryError(:final error) => Center(child: Text('Erro: $error')),
+              switch (data) {
+                QueryPending() => const Center(
+                  child: CircularProgressIndicator(),
+                ),
 
-            QuerySuccess(:final data) => TransactionItem(
-              transactions: data.data!.transactions,
-              deleteTransaction: deleteTransactionFn,
-            ),
-          },
+                QueryError(:final error) => Center(child: Text('Erro: $error')),
+
+                QuerySuccess() => TransactionItem(
+                  transactions: filtered,
+                  deleteTransaction: deleteTransactionFn,
+                ),
+              },
+            ],
+          ),
         ),
       ),
 
       floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.of(context).pushNamed('/create-transaction');
-        },
-
+        onPressed: () => Navigator.of(context).pushNamed('/create-transaction'),
         child: const Icon(Icons.add),
       ),
     );
