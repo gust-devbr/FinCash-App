@@ -19,10 +19,10 @@ class CategoryIconPicker extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       itemCount: CategoryIcons.icons.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 5,
+        crossAxisCount: 4,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: 1,
+        childAspectRatio: 1.08,
       ),
       itemBuilder: (context, index) {
         final iconName = CategoryIcons.icons.keys.elementAt(index);

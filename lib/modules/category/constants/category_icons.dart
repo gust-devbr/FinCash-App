@@ -45,7 +45,7 @@ class CategoryIcons {
     // 'phone': Icons.phone_android,
     // 'gift': Icons.card_giftcard,
     'money': Icons.attach_money,
-    'other': Icons.category,
+    // 'other': Icons.category,
   };
 
   static IconData getIcon(String? name) {

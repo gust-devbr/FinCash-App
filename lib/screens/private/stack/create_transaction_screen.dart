@@ -4,6 +4,7 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fincash/modules/transaction/mutation/transaction_mutations.dart';
 import 'package:fincash/modules/transaction/dto/create_transaction.dto.dart';
 import 'package:fincash/modules/transaction/model/transaction_type.dart';
+import 'package:fincash/modules/transaction/widgets/transaction_type_selector.dart';
 
 import 'package:fincash/modules/category/queries/category_queries.dart';
 import 'package:fincash/modules/category/widgets/category_select.dart';
@@ -22,12 +23,21 @@ class CreateTransactionScreen extends HookWidget {
     final createTransactionFn = useCreateTransactionMutation();
 
     final selectedCategoryId = useState<String?>(null);
-    final selectedType = useState<TransactionType>(TransactionType.income);
+    final selectedType = useState<TransactionType>(TransactionType.expense);
 
     final categoriesQuery = useCategoriesQuery();
 
     final titleController = useTextEditingController();
     final amountController = useTextEditingController();
+
+    useListenable(titleController);
+    useListenable(amountController);
+
+    final hasChange =
+        selectedCategoryId.value != null &&
+        selectedType.value != null &&
+        titleController.text.isNotEmpty &&
+        amountController.text.isNotEmpty;
 
     Future<void> handleCreate() async {
       final name = titleController.text.trim();
@@ -35,21 +45,8 @@ class CreateTransactionScreen extends HookWidget {
         amountController.text.replaceAll(',', '.'),
       );
 
-      if (name.isEmpty) {
-        Snackbar.warning(
-          context: context,
-          message: 'Insira um nome para a transação',
-        );
-        return;
-      }
-
       if (amount == null || amount <= 0) {
         Snackbar.warning(context: context, message: 'Insira um valor válido');
-        return;
-      }
-
-      if (selectedCategoryId.value == null) {
-        Snackbar.warning(context: context, message: 'Selecione uma categoria');
         return;
       }
 
@@ -71,7 +68,29 @@ class CreateTransactionScreen extends HookWidget {
       onTap: () => FocusScope.of(context).unfocus(),
 
       child: Scaffold(
-        appBar: AppBar(title: const Text('Nova Transação')),
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          toolbarHeight: 72,
+          leadingWidth: 72,
+          leading: Padding(
+            padding: const EdgeInsets.only(left: 16),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.chevron_left, size: 28),
+              ),
+            ),
+          ),
+          title: const Text(
+            'Nova transação',
+            style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800),
+          ),
+        ),
 
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
@@ -80,11 +99,14 @@ class CreateTransactionScreen extends HookWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              _titleField(controller: titleController),
+              TransactionTypeSelector(
+                selectedType: selectedType.value,
+                onChanged: (value) => selectedType.value = value,
+              ),
 
               _amountField(controller: amountController),
 
-              _categorySelectField(selectedType: selectedType),
+              _titleField(controller: titleController),
 
               // Exemplo considerando que a query retorna uma lista de categorias.
               switch (categoriesQuery) {
@@ -100,6 +122,9 @@ class CreateTransactionScreen extends HookWidget {
                   onChanged: (value) {
                     selectedCategoryId.value = value;
                   },
+                  onCreateCategory: () {
+                    Navigator.pushNamed(context, '/create-category');
+                  },
                 ),
               },
             ],
@@ -110,6 +135,7 @@ class CreateTransactionScreen extends HookWidget {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: LoadingButton(
+              isDisabled: !hasChange,
               isLoading: createTransactionFn.isPending,
               onPressed: handleCreate,
               label: 'Salvar transação',
@@ -124,16 +150,14 @@ class CreateTransactionScreen extends HookWidget {
 Widget _titleField({required TextEditingController controller}) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 5,
+    spacing: 8,
     children: [
-      _fieldLabel(text: 'Título'),
+      _fieldLabel(text: 'Descrição'),
 
       TextField(
         controller: controller,
-        decoration: InputDecoration(
-          hint: Text('Título da transação'),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        ),
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+        decoration: const InputDecoration(hintText: 'Padaria'),
       ),
     ],
   );
@@ -142,42 +166,67 @@ Widget _titleField({required TextEditingController controller}) {
 Widget _amountField({required TextEditingController controller}) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 5,
     children: [
-      _fieldLabel(text: 'Valor'),
-
-      TextField(
-        controller: controller,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(
-          prefixText: 'R\$',
-          border: OutlineInputBorder(),
-        ),
-      ),
-    ],
-  );
-}
-
-Widget _categorySelectField({
-  required ValueNotifier<TransactionType> selectedType,
-}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 5,
-    children: [
-      DropdownButtonFormField<TransactionType>(
-        initialValue: selectedType.value,
-        decoration: const InputDecoration(border: OutlineInputBorder()),
-        items: TransactionType.values.map((type) {
-          return DropdownMenuItem(
-            value: type,
-            child: Text(type == TransactionType.income ? 'Receita' : 'Despesa'),
+      const SizedBox.shrink(),
+      Builder(
+        builder: (context) {
+          final scheme = Theme.of(context).colorScheme;
+          return Container(
+            width: double.infinity,
+            constraints: const BoxConstraints(minHeight: 128),
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+            decoration: BoxDecoration(
+              color: scheme.brightness == Brightness.dark
+                  ? const Color(0xFF000000)
+                  : const Color(0xFF111111),
+              borderRadius: BorderRadius.circular(28),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  'Valor',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: scheme.brightness == Brightness.dark
+                        ? Colors.white70
+                        : Colors.white70,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                TextField(
+                  controller: controller,
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 48,
+                    height: 1,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  cursorColor: Colors.white,
+                  decoration: const InputDecoration(
+                    isDense: true,
+                    filled: false,
+                    hintText: 'R\$ 00,00',
+                    hintStyle: TextStyle(
+                      color: Colors.white,
+                      fontSize: 48,
+                      height: 1,
+                      fontWeight: FontWeight.w800,
+                    ),
+                    border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    contentPadding: EdgeInsets.zero,
+                  ),
+                ),
+              ],
+            ),
           );
-        }).toList(),
-        onChanged: (value) {
-          if (value != null) {
-            selectedType.value = value;
-          }
         },
       ),
     ],
@@ -187,6 +236,10 @@ Widget _categorySelectField({
 Widget _fieldLabel({required String text}) {
   return Text(
     text,
-    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+    style: const TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w700,
+      color: Color(0xFF6D6D6D),
+    ),
   );
 }

@@ -115,7 +115,7 @@ class CategoryItem extends StatelessWidget {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '${category.transactionCount} tarefas',
+                    '${category.transactionCount} transações',
                     style: TextStyle(
                       fontSize: 12,
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
