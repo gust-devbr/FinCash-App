@@ -11,8 +11,7 @@ import './core/query/query_config.dart';
 import './core/theme/theme_controller.dart';
 
 import './core/api/dio_client.dart';
-import './core/auth/auth_storage.dart';
-import './core/auth/auth_controller.dart';
+import './core/auth/auth_state.dart';
 
 // Public Screens
 import './screens/public/register_screen.dart';
@@ -31,8 +30,6 @@ import './screens/private/stack/create_transaction_screen.dart';
 import './screens/private/stack/update_transaction_screen.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
-final authStorage = AuthStorage();
-final authController = AuthController(authStorage);
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();

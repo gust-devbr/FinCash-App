@@ -1,6 +1,5 @@
 import 'package:fincash/core/api/api_response.dart';
-import 'package:fincash/core/auth/auth_controller.dart';
-import 'package:fincash/core/auth/auth_storage.dart';
+import 'package:fincash/core/auth/auth_state.dart';
 import 'package:fincash/modules/auth/dto/auth_response.dto.dart';
 
 import 'package:fincash/core/api/dio_client.dart';
@@ -9,8 +8,6 @@ import 'package:fincash/modules/auth/dto/sign_in.dto.dart';
 
 class AuthService {
   final _dio = DioClient.dio;
-  final authStorage = AuthStorage();
-  final authController = AuthController(AuthStorage());
 
   Future<ApiResponse<AuthResponseDto>> register(RegisterDto dto) async {
     final response = await _dio.post('/auth/register', data: dto.toJson());
@@ -51,7 +48,7 @@ class AuthService {
       data: {'refreshToken': refreshToken},
     );
 
-    await authStorage.deleteTokens();
+    await authController.logout();
 
     return ApiResponse<void>.fromJson(response.data, (_) => {});
   }
