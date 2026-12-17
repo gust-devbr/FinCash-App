@@ -1,14 +1,13 @@
 // ignore_for_file: unnecessary_null_comparison
 
-import 'package:fincash/modules/category/widgets/category_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import 'package:fincash/modules/category/dto/create_category.dto.dart';
+import 'package:fincash/modules/category/widgets/category_preview.dart';
 import 'package:fincash/modules/category/mutations/category_mutations.dart';
 import 'package:fincash/modules/category/widgets/category_color_picker.dart';
 import 'package:fincash/modules/category/widgets/category_icon_picker.dart';
-import 'package:fincash/modules/category/constants/category_icons.dart';
 
 import 'package:fincash/utils/convert_colors.dart';
 import 'package:fincash/utils/snackbar.dart';
@@ -78,26 +77,13 @@ class CreateCategoryScreen extends HookWidget {
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          toolbarHeight: 72,
-          leadingWidth: 72,
-          leading: Padding(
-            padding: const EdgeInsets.only(left: 16),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.chevron_left, size: 28),
-              ),
-            ),
-          ),
+
           title: const Text(
             'Nova categoria',
             style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800),
           ),
         ),
+
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(

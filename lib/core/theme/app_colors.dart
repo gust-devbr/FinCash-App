@@ -40,17 +40,17 @@ class AppColors {
   static const Color darkTertiaryContainer = Color(0xFF444444);
   static const Color darkOnTertiaryContainer = Color(0xFFEEEEEE);
 
-  // Light - Error (escala de cinza)
-  static const Color lightError = Color(0xFF3A3A3A);
+  // Light - Error (vermelho)
+  static const Color lightError = Color(0xFFBA1A1A);
   static const Color lightOnError = Color(0xFFFFFFFF);
-  static const Color lightErrorContainer = Color(0xFFE0E0E0);
-  static const Color lightOnErrorContainer = Color(0xFF111111);
+  static const Color lightErrorContainer = Color(0xFFFFDAD6);
+  static const Color lightOnErrorContainer = Color(0xFF410002);
 
-  // Dark - Error (escala de cinza)
-  static const Color darkError = Color(0xFFD0D0D0);
-  static const Color darkOnError = Color(0xFF111111);
-  static const Color darkErrorContainer = Color(0xFF3A3A3A);
-  static const Color darkOnErrorContainer = Color(0xFFEEEEEE);
+  // Dark - Error (vermelho)
+  static const Color darkError = Color(0xFFFFB4AB);
+  static const Color darkOnError = Color(0xFF690005);
+  static const Color darkErrorContainer = Color(0xFF93000A);
+  static const Color darkOnErrorContainer = Color(0xFFFFDAD6);
 
   // Light - Background and Surface
   static const Color lightBackground = Color(0xFFEEEEEE);

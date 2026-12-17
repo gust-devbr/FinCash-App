@@ -74,21 +74,7 @@ class CreateTransactionScreen extends HookWidget {
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          toolbarHeight: 72,
-          leadingWidth: 72,
-          leading: Padding(
-            padding: const EdgeInsets.only(left: 16),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.surface,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: IconButton(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.chevron_left, size: 28),
-              ),
-            ),
-          ),
+
           title: const Text(
             'Nova transação',
             style: TextStyle(fontSize: 25, fontWeight: FontWeight.w800),
