@@ -1,3 +1,5 @@
+// ignore_for_file: unnecessary_null_comparison
+
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -13,6 +15,7 @@ import 'package:fincash/utils/snackbar.dart';
 import 'package:flutter_query/flutter_query.dart';
 
 import 'package:fincash/widgets/common/loading_button.dart';
+import 'package:fincash/widgets/common/skeleton_box.dart';
 
 class CreateTransactionScreen extends HookWidget {
   const CreateTransactionScreen({super.key});
@@ -110,9 +113,7 @@ class CreateTransactionScreen extends HookWidget {
 
               // Exemplo considerando que a query retorna uma lista de categorias.
               switch (categoriesQuery) {
-                QueryPending() => const Center(
-                  child: CircularProgressIndicator(),
-                ),
+                QueryPending() => _loadingWidget(),
 
                 QueryError(:final error) => Text('Erro: $error'),
 
@@ -241,5 +242,16 @@ Widget _fieldLabel({required String text}) {
       fontWeight: FontWeight.w700,
       color: Color(0xFF6D6D6D),
     ),
+  );
+}
+
+Widget _loadingWidget() {
+  return Row(
+    spacing: 10,
+    children: [
+      Expanded(child: SkeletonBox(height: 50, width: 100, borderRadius: 30)),
+      Expanded(child: SkeletonBox(height: 50, width: 100, borderRadius: 30)),
+      Expanded(child: SkeletonBox(height: 50, width: 100, borderRadius: 30)),
+    ],
   );
 }

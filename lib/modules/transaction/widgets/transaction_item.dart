@@ -19,10 +19,6 @@ class TransactionItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    if (transactions.isEmpty) {
-      return const Center(child: Text('Nenhuma transação encontrada'));
-    }
-
     void showOptions(BuildContext context, Transaction transaction) {
       showModalBottomSheet(
         context: context,
