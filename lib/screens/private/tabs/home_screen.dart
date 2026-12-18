@@ -1,5 +1,8 @@
+import 'dart:math';
+
 import 'package:fincash/widgets/common/skeleton_box.dart';
 import 'package:fincash/widgets/home_screen_menu.dart';
+import 'package:fincash/widgets/layout/app_sidebar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -29,6 +32,12 @@ class HomeScreen extends HookWidget {
         title: _appBarTitle(name: userQuery.dataOrNull?.name ?? 'Usuário'),
         actions: <Widget>[const HomeScreenMenu()],
       ),
+
+      drawer: switch (userQuery) {
+        QueryPending() => CircularProgressIndicator(),
+        QueryError() => null,
+        QuerySuccess(:final data) => AppSidebar(user: data),
+      },
 
       body: SafeArea(
         child: SingleChildScrollView(
