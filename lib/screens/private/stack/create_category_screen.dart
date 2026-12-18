@@ -27,15 +27,6 @@ class CreateCategoryScreen extends HookWidget {
     final nameController = useTextEditingController();
     final goalController = useTextEditingController();
 
-    useListenable(nameController);
-    useListenable(goalController);
-
-    final hasChange =
-        nameController.text != null &&
-        goalController.text != null &&
-        selectedIcon.value != null &&
-        selectedColor.value != null;
-
     Future<void> handleCreate() async {
       final name = nameController.text.trim();
       final goalText = goalController.text
@@ -109,7 +100,6 @@ class CreateCategoryScreen extends HookWidget {
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: LoadingButton(
-              isDisabled: hasChange,
               isLoading: createCategoryFn.isPending,
               onPressed: handleCreate,
               label: 'Salvar categoria',
