@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_query/flutter_query.dart';
 
 import 'package:fincash/utils/app_formaters.dart';
 import 'package:fincash/utils/convert_colors.dart';
-import 'package:flutter_query/flutter_query.dart';
+import 'package:fincash/widgets/common/confirm_delete_dialog.dart';
 
 import '../constants/category_icons.dart';
 import '../model/category.dart';
@@ -51,8 +52,18 @@ class CategoryItem extends StatelessWidget {
                     style: TextStyle(color: Colors.red),
                   ),
                   onTap: () {
-                    Navigator.pop(bottomSheetContext);
-                    deleteCategory.mutate(category.id);
+                    showDialog(
+                      context: context,
+                      builder: (context) => CustomAlertDialog(
+                        title: 'Excluir ${category.name}?',
+                        message: 'Todas as transações desta categoria serão excluídas.',
+                        icon: Icons.delete_outline,
+                        onConfirm: () {
+                          Navigator.pop(bottomSheetContext);
+                          deleteCategory.mutate(category.id);
+                        },
+                      ),
+                    );
                   },
                 ),
               ],
