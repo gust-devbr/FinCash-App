@@ -9,6 +9,8 @@ import 'package:fincash/utils/snackbar.dart';
 import 'package:fincash/utils/api_error_handler.dart';
 import 'package:fincash/utils/get_avatar_initials.dart';
 
+import 'package:fincash/widgets/common/drawer_expendable_item.dart';
+
 class AppSidebar extends HookWidget {
   final User user;
 
@@ -63,24 +65,33 @@ class AppSidebar extends HookWidget {
                 spacing: 5,
                 children: [
                   _groupLabel(text: 'PRINCIPAL', context: context),
-                  _drawerItem(
+                  DrawerExpandableItem(
                     label: 'Início',
                     icon: Icons.home_outlined,
                     colorScheme: colorScheme,
-                    onPressed: () {},
-                    isActive: true,
-                  ),
-                  _drawerItem(
-                    label: 'Transações',
-                    icon: Icons.list_outlined,
-                    colorScheme: colorScheme,
-                    onPressed: () => onNavigate(route: '/home', arguments: 1),
-                  ),
-                  _drawerItem(
-                    label: 'Nova transação',
-                    icon: Icons.add_outlined,
-                    colorScheme: colorScheme,
-                    onPressed: () => onNavigate(route: '/create-transaction'),
+                    children: [
+                      _drawerItem(
+                        label: 'Início',
+                        icon: Icons.home_outlined,
+                        colorScheme: colorScheme,
+                        onPressed: () {},
+                        isActive: true,
+                      ),
+                      _drawerItem(
+                        label: 'Transações',
+                        icon: Icons.list_outlined,
+                        colorScheme: colorScheme,
+                        onPressed: () =>
+                            onNavigate(route: '/home', arguments: 1),
+                      ),
+                      _drawerItem(
+                        label: 'Nova transação',
+                        icon: Icons.add_outlined,
+                        colorScheme: colorScheme,
+                        onPressed: () =>
+                            onNavigate(route: '/create-transaction'),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -92,17 +103,25 @@ class AppSidebar extends HookWidget {
                 spacing: 5,
                 children: [
                   _groupLabel(text: 'CATEGORIAS', context: context),
-                  _drawerItem(
+                  DrawerExpandableItem(
                     label: 'Categorias',
                     icon: Icons.category_outlined,
                     colorScheme: colorScheme,
-                    onPressed: () => onNavigate(route: '/home', arguments: 2),
-                  ),
-                  _drawerItem(
-                    label: 'Nova categoria',
-                    icon: Icons.add_outlined,
-                    colorScheme: colorScheme,
-                    onPressed: () => onNavigate(route: '/create-category'),
+                    children: [
+                      _drawerItem(
+                        label: 'Todas as categorias',
+                        icon: Icons.list_outlined,
+                        colorScheme: colorScheme,
+                        onPressed: () =>
+                            onNavigate(route: '/home', arguments: 2),
+                      ),
+                      _drawerItem(
+                        label: 'Nova categoria',
+                        icon: Icons.add_outlined,
+                        colorScheme: colorScheme,
+                        onPressed: () => onNavigate(route: '/create-category'),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -114,23 +133,32 @@ class AppSidebar extends HookWidget {
                 spacing: 5,
                 children: [
                   _groupLabel(text: 'CONTA', context: context),
-                  _drawerItem(
-                    label: 'Perfil',
-                    icon: Icons.person_outline,
+
+                  DrawerExpandableItem(
+                    label: 'Conta',
+                    icon: Icons.person_outlined,
                     colorScheme: colorScheme,
-                    onPressed: () => onNavigate(route: '/home', arguments: 3),
-                  ),
-                  _drawerItem(
-                    label: 'Dados da conta',
-                    icon: Icons.person_2_rounded,
-                    colorScheme: colorScheme,
-                    onPressed: () => onNavigate(route: '/account'),
-                  ),
-                  _drawerItem(
-                    label: 'Alterar senha',
-                    icon: Icons.lock_outlined,
-                    colorScheme: colorScheme,
-                    onPressed: () => onNavigate(route: '/change-password'),
+                    children: [
+                      _drawerItem(
+                        label: 'Perfil',
+                        icon: Icons.person_outline,
+                        colorScheme: colorScheme,
+                        onPressed: () =>
+                            onNavigate(route: '/home', arguments: 3),
+                      ),
+                      _drawerItem(
+                        label: 'Dados da conta',
+                        icon: Icons.person_2_rounded,
+                        colorScheme: colorScheme,
+                        onPressed: () => onNavigate(route: '/account'),
+                      ),
+                      _drawerItem(
+                        label: 'Alterar senha',
+                        icon: Icons.lock_outlined,
+                        colorScheme: colorScheme,
+                        onPressed: () => onNavigate(route: '/change-password'),
+                      ),
+                    ],
                   ),
                 ],
               ),
