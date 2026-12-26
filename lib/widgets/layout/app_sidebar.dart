@@ -140,23 +140,16 @@ class AppSidebar extends HookWidget {
                     colorScheme: colorScheme,
                     children: [
                       _drawerItem(
-                        label: 'Perfil',
-                        icon: Icons.person_outline,
-                        colorScheme: colorScheme,
-                        onPressed: () =>
-                            onNavigate(route: '/home', arguments: 3),
-                      ),
-                      _drawerItem(
                         label: 'Dados da conta',
                         icon: Icons.person_2_rounded,
                         colorScheme: colorScheme,
                         onPressed: () => onNavigate(route: '/account'),
                       ),
                       _drawerItem(
-                        label: 'Alterar senha',
+                        label: 'Segurança',
                         icon: Icons.lock_outlined,
                         colorScheme: colorScheme,
-                        onPressed: () => onNavigate(route: '/change-password'),
+                        onPressed: () => onNavigate(route: '/security'),
                       ),
                     ],
                   ),

@@ -7,6 +7,7 @@ import 'package:fincash/modules/user/widgets/user_info_item.dart';
 import 'package:fincash/modules/auth/mutation/auth_mutations.dart';
 
 import 'package:fincash/widgets/common/skeleton_box.dart';
+import 'package:fincash/widgets/common/account_item.dart';
 
 import 'package:fincash/utils/snackbar.dart';
 import 'package:fincash/utils/api_error_handler.dart';
@@ -53,8 +54,8 @@ class ProfileScreen extends HookWidget {
       },
       {
         'icon': Icons.lock_outline,
-        'label': 'Alterar senha',
-        'onPressed': () => Navigator.of(context).pushNamed("/change-password"),
+        'label': 'Segurança',
+        'onPressed': () => Navigator.of(context).pushNamed("/security"),
       },
     ];
 
@@ -97,7 +98,7 @@ class ProfileScreen extends HookWidget {
                       itemBuilder: (context, index) {
                         final item = accountItems[index];
 
-                        return _accountItems(
+                        return AccountItem(
                           icon: item['icon'],
                           label: item['label'],
                           onPressed: item['onPressed'],
@@ -121,29 +122,6 @@ class ProfileScreen extends HookWidget {
       ),
     );
   }
-}
-
-Widget _accountItems({
-  required IconData icon,
-  required String label,
-  required Function onPressed,
-  required ColorScheme colorScheme,
-}) {
-  return ListTile(
-    tileColor: colorScheme.onPrimary,
-    contentPadding: const EdgeInsets.all(8),
-    shape: RoundedRectangleBorder(
-      borderRadius: BorderRadiusGeometry.circular(16),
-    ),
-
-    onTap: () => onPressed(),
-
-    leading: CircleAvatar(child: Icon(icon)),
-
-    title: Text(label),
-
-    trailing: Icon(Icons.chevron_right, size: 28),
-  );
 }
 
 Widget _logoutButton({required bool isLoading, required Function onPressed}) {

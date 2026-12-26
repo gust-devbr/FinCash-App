@@ -3,6 +3,7 @@ import 'package:fincash/core/auth/auth_state.dart';
 import 'package:fincash/modules/auth/dto/auth_response.dto.dart';
 
 import 'package:fincash/core/api/dio_client.dart';
+import 'package:fincash/modules/auth/dto/logout_response.dto.dart';
 import 'package:fincash/modules/auth/dto/register.dto.dart';
 import 'package:fincash/modules/auth/dto/sign_in.dto.dart';
 
@@ -51,5 +52,15 @@ class AuthService {
     await authController.logout();
 
     return ApiResponse<void>.fromJson(response.data, (_) => {});
+  }
+
+  Future<ApiResponse<LogoutResponseDto>> logoutAll() async {
+    final response = await _dio.post('/auth/logout-all');
+    await authController.logout();
+
+    return ApiResponse<LogoutResponseDto>.fromJson(
+      response.data,
+      (json) => LogoutResponseDto.fromJson(json),
+    );
   }
 }

@@ -6,6 +6,7 @@ class CustomAlertDialog extends StatelessWidget {
   final String confirmText;
   final VoidCallback onConfirm;
   final IconData? icon;
+  final bool? isLoading;
 
   const CustomAlertDialog({
     super.key,
@@ -14,12 +15,15 @@ class CustomAlertDialog extends StatelessWidget {
     required this.onConfirm,
     this.confirmText = 'Confirmar',
     this.icon,
+    this.isLoading = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+
     return AlertDialog(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: colorScheme.surface,
 
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
 
@@ -41,7 +45,16 @@ class CustomAlertDialog extends StatelessWidget {
             Navigator.pop(context);
             onConfirm();
           },
-          child: Text(confirmText),
+          child: isLoading == true
+              ? SizedBox(
+                  height: 20,
+                  width: 20,
+                  child: CircularProgressIndicator(
+                    color: colorScheme.onPrimary,
+                    strokeWidth: 2,
+                  ),
+                )
+              : Text(confirmText),
         ),
       ],
     );
