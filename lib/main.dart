@@ -24,6 +24,7 @@ import './widgets/layout/root_layout.dart';
 import './screens/private/tabs/profile_screen.dart';
 /** Stack */
 import './screens/private/stack/account_screen.dart';
+import './screens/private/stack/devices_screen.dart';
 import './screens/private/stack/delete_account_screen.dart';
 import './screens/private/stack/security_screen.dart';
 import './screens/private/stack/change_password_screen.dart';
@@ -114,10 +115,9 @@ final Map<String, Route Function(RouteSettings)> routes = {
   },
 
   '/profile': (_) => MaterialPageRoute(builder: (_) => const ProfileScreen()),
-
   '/account': (_) => MaterialPageRoute(builder: (_) => const AccountScreen()),
-
   '/security': (_) => MaterialPageRoute(builder: (_) => const SecurityScreen()),
+  '/devices': (_) => MaterialPageRoute(builder: (_) => const DevicesScreen()),
 
   '/delete-account': (_) =>
       MaterialPageRoute(builder: (_) => const DeleteAccountScreen()),

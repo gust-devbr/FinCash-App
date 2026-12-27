@@ -73,14 +73,9 @@ class SecurityScreen extends HookWidget {
               ),
 
               AccountItem(
-                isDisabled: true,
                 icon: Icons.devices_outlined,
                 label: 'Dispositivos conectados',
-                onPressed: () => {},
-                trailing: Text(
-                  'Em breve',
-                  style: TextStyle(fontSize: 12, color: colorScheme.secondary),
-                ),
+                onPressed: () => Navigator.pushNamed(context, '/devices'),
               ),
 
               const SizedBox(height: 10),

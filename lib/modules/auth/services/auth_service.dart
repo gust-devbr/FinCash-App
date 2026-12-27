@@ -1,17 +1,28 @@
-import 'package:fincash/core/api/api_response.dart';
-import 'package:fincash/core/auth/auth_state.dart';
-import 'package:fincash/modules/auth/dto/auth_response.dto.dart';
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:fincash/core/api/dio_client.dart';
-import 'package:fincash/modules/auth/dto/logout_response.dto.dart';
-import 'package:fincash/modules/auth/dto/register.dto.dart';
-import 'package:fincash/modules/auth/dto/sign_in.dto.dart';
+import 'package:fincash/core/api/api_response.dart';
+import 'package:fincash/core/auth/auth_state.dart';
+
+import '../dto/logout_response.dto.dart';
+import '../dto/auth_response.dto.dart';
+import '../dto/register.dto.dart';
+import '../dto/sign_in.dto.dart';
 
 class AuthService {
   final _dio = DioClient.dio;
 
   Future<ApiResponse<AuthResponseDto>> register(RegisterDto dto) async {
-    final response = await _dio.post('/auth/register', data: dto.toJson());
+    final info = await PackageInfo.fromPlatform();
+
+    final response = await _dio.post(
+      '/auth/register',
+      data: dto.toJson(),
+      options: _headerOptions(info: info),
+    );
 
     final tokens = response.data['data'];
 
@@ -27,7 +38,13 @@ class AuthService {
   }
 
   Future<ApiResponse<AuthResponseDto>> signIn(SignInDto dto) async {
-    final response = await _dio.post('/auth/sign-in', data: dto.toJson());
+    final info = await PackageInfo.fromPlatform();
+
+    final response = await _dio.post(
+      '/auth/sign-in',
+      data: dto.toJson(),
+      options: _headerOptions(info: info),
+    );
 
     final tokens = response.data['data'];
 
@@ -62,5 +79,23 @@ class AuthService {
       response.data,
       (json) => LogoutResponseDto.fromJson(json),
     );
+  }
+
+  Options _headerOptions({required PackageInfo info}) {
+    return Options(
+      headers: {
+        'X-Platform': platform,
+        'X-App-Name': '${info.appName} Flutter',
+        'X-App-Version': info.version,
+      },
+    );
+  }
+
+  String get platform {
+    if (Platform.isAndroid) return 'ANDROID';
+    if (Platform.isIOS) return 'IOS';
+    if (Platform.isWindows) return 'WINDOWS';
+    if (Platform.isMacOS) return 'MACOS';
+    return 'UNKNOWN';
   }
 }
