@@ -7,7 +7,6 @@ class AccountItem extends StatelessWidget {
   final String label;
   final String? description;
   final VoidCallback onPressed;
-  final ColorScheme colorScheme;
   final AccountItemVariant variant;
   final Widget? trailing;
   final bool? isDisabled;
@@ -17,7 +16,6 @@ class AccountItem extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
-    required this.colorScheme,
     this.description,
     this.variant = AccountItemVariant.standard,
     this.isDisabled = false,
@@ -26,6 +24,7 @@ class AccountItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
     final isDestructive = variant == AccountItemVariant.destructive;
 
     final foregroundColor = isDestructive

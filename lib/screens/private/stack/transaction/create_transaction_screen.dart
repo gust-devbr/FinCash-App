@@ -1,6 +1,7 @@
 // ignore_for_file: unnecessary_null_comparison
 
 import 'package:flutter/material.dart';
+import 'package:flutter_query/flutter_query.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
 import 'package:fincash/modules/transaction/mutation/transaction_mutations.dart';
@@ -12,10 +13,11 @@ import 'package:fincash/modules/category/queries/category_queries.dart';
 import 'package:fincash/modules/category/widgets/category_select.dart';
 
 import 'package:fincash/utils/snackbar.dart';
-import 'package:flutter_query/flutter_query.dart';
+import 'package:fincash/widgets/common/custom_button.dart';
 
-import 'package:fincash/widgets/common/loading_button.dart';
-import 'package:fincash/widgets/common/skeleton_box.dart';
+import 'widgets/title_field.dart';
+import 'widgets/loading_categories.dart';
+import 'widgets/amount_field.dart';
 
 class CreateTransactionScreen extends HookWidget {
   const CreateTransactionScreen({super.key});
@@ -93,13 +95,13 @@ class CreateTransactionScreen extends HookWidget {
                 onChanged: (value) => selectedType.value = value,
               ),
 
-              _amountField(controller: amountController),
+              AmountField(controller: amountController),
 
-              _titleField(controller: titleController),
+              TitleField(controller: titleController),
 
               // Exemplo considerando que a query retorna uma lista de categorias.
               switch (categoriesQuery) {
-                QueryPending() => _loadingWidget(),
+                QueryPending() => LoadingCategories(),
 
                 QueryError(:final error) => Text('Erro: $error'),
 
@@ -121,7 +123,7 @@ class CreateTransactionScreen extends HookWidget {
         bottomNavigationBar: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: LoadingButton(
+            child: CustomButton(
               isDisabled: !hasChange,
               isLoading: createTransactionFn.isPending,
               onPressed: handleCreate,
@@ -132,112 +134,4 @@ class CreateTransactionScreen extends HookWidget {
       ),
     );
   }
-}
-
-Widget _titleField({required TextEditingController controller}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 8,
-    children: [
-      _fieldLabel(text: 'Descrição'),
-
-      TextField(
-        controller: controller,
-        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-        decoration: const InputDecoration(hintText: 'Padaria'),
-      ),
-    ],
-  );
-}
-
-Widget _amountField({required TextEditingController controller}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      const SizedBox.shrink(),
-      Builder(
-        builder: (context) {
-          final scheme = Theme.of(context).colorScheme;
-          return Container(
-            width: double.infinity,
-            constraints: const BoxConstraints(minHeight: 128),
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
-            decoration: BoxDecoration(
-              color: scheme.brightness == Brightness.dark
-                  ? const Color(0xFF000000)
-                  : const Color(0xFF111111),
-              borderRadius: BorderRadius.circular(28),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Text(
-                  'Valor',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: scheme.brightness == Brightness.dark
-                        ? Colors.white70
-                        : Colors.white70,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                TextField(
-                  controller: controller,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 48,
-                    height: 1,
-                    fontWeight: FontWeight.w800,
-                  ),
-                  cursorColor: Colors.white,
-                  decoration: const InputDecoration(
-                    isDense: true,
-                    filled: false,
-                    hintText: 'R\$ 00,00',
-                    hintStyle: TextStyle(
-                      color: Colors.white,
-                      fontSize: 48,
-                      height: 1,
-                      fontWeight: FontWeight.w800,
-                    ),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    contentPadding: EdgeInsets.zero,
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    ],
-  );
-}
-
-Widget _fieldLabel({required String text}) {
-  return Text(
-    text,
-    style: const TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w700,
-      color: Color(0xFF6D6D6D),
-    ),
-  );
-}
-
-Widget _loadingWidget() {
-  return Row(
-    spacing: 10,
-    children: [
-      Expanded(child: SkeletonBox(height: 50, width: 100, borderRadius: 30)),
-      Expanded(child: SkeletonBox(height: 50, width: 100, borderRadius: 30)),
-      Expanded(child: SkeletonBox(height: 50, width: 100, borderRadius: 30)),
-    ],
-  );
 }

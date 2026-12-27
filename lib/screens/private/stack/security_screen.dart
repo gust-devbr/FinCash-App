@@ -70,14 +70,13 @@ class SecurityScreen extends HookWidget {
                 label: 'Alterar senha',
                 onPressed: () =>
                     Navigator.pushNamed(context, '/change-password'),
-                colorScheme: colorScheme,
               ),
+
               AccountItem(
                 isDisabled: true,
                 icon: Icons.devices_outlined,
                 label: 'Dispositivos conectados',
                 onPressed: () => {},
-                colorScheme: colorScheme,
                 trailing: Text(
                   'Em breve',
                   style: TextStyle(fontSize: 12, color: colorScheme.secondary),
@@ -92,12 +91,11 @@ class SecurityScreen extends HookWidget {
               ),
               AccountItem(
                 variant: AccountItemVariant.destructive,
-                icon: Icons.devices_outlined,
+                icon: Icons.delete_outlined,
                 description: 'Apaga seus dados permanentemente',
                 label: 'Excluir minha conta',
                 onPressed: () =>
                     Navigator.pushNamed(context, '/delete-account'),
-                colorScheme: colorScheme,
               ),
 
               const Spacer(),

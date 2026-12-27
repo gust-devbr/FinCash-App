@@ -13,23 +13,26 @@ import './core/theme/theme_controller.dart';
 import './core/api/dio_client.dart';
 import './core/auth/auth_state.dart';
 
-// Public Screens
+/** PUBLIC SCREENS */
 import './screens/public/register_screen.dart';
 import './screens/public/login_screen.dart';
 import './screens/public/welcome_screen.dart';
 
-// Private Screens
+/** PRIVATE SCREENS */
+// Tabs
 import './widgets/layout/root_layout.dart';
 import './screens/private/tabs/profile_screen.dart';
-
+/** Stack */
 import './screens/private/stack/account_screen.dart';
 import './screens/private/stack/delete_account_screen.dart';
 import './screens/private/stack/security_screen.dart';
-import './screens/private/stack/update_category_screen.dart';
 import './screens/private/stack/change_password_screen.dart';
-import './screens/private/stack/create_category_screen.dart';
-import './screens/private/stack/create_transaction_screen.dart';
-import './screens/private/stack/update_transaction_screen.dart';
+// Category
+import 'screens/private/stack/category/update_category_screen.dart';
+import 'screens/private/stack/category/create_category_screen.dart';
+// Transaction
+import 'screens/private/stack/transaction/create_transaction_screen.dart';
+import 'screens/private/stack/transaction/update_transaction_screen.dart';
 
 final navigatorKey = GlobalKey<NavigatorState>();
 

@@ -4,14 +4,17 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:fincash/modules/category/model/category.dart';
 import 'package:fincash/modules/category/dto/update_category.dto.dart';
 import 'package:fincash/modules/category/mutations/category_mutations.dart';
-import 'package:fincash/modules/category/widgets/category_color_picker.dart';
-import 'package:fincash/modules/category/widgets/category_icon_picker.dart';
 import 'package:fincash/modules/category/widgets/category_preview.dart';
 
 import 'package:fincash/utils/convert_colors.dart';
 import 'package:fincash/utils/snackbar.dart';
 
-import 'package:fincash/widgets/common/loading_button.dart';
+import 'package:fincash/widgets/common/custom_button.dart';
+
+import './widgets/color_selector.dart';
+import './widgets/goal_field.dart';
+import './widgets/icon_selector.dart';
+import './widgets/name_field.dart';
 
 class UpdateCategoryScreen extends HookWidget {
   final Category category;
@@ -87,6 +90,7 @@ class UpdateCategoryScreen extends HookWidget {
         body: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Column(
+            spacing: 24,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               CategoryPreview(
@@ -94,21 +98,21 @@ class UpdateCategoryScreen extends HookWidget {
                 nameController: nameController,
                 selectedIcon: selectedIcon.value,
               ),
-              const SizedBox(height: 24),
-              _nameField(controller: nameController),
-              const SizedBox(height: 24),
-              _colorSelector(selectedColor: selectedColor),
-              const SizedBox(height: 24),
-              _iconSelector(selectedIcon: selectedIcon),
-              const SizedBox(height: 24),
-              _goalField(controller: goalController),
+
+              NameField(controller: nameController),
+
+              ColorSelector(selectedColor: selectedColor),
+
+              IconSelector(selectedIcon: selectedIcon),
+
+              GoalField(controller: goalController),
             ],
           ),
         ),
         bottomNavigationBar: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: LoadingButton(
+            child: CustomButton(
               isLoading: updateCategoryMutation.isPending,
               onPressed: handleUpdate,
               label: 'Salvar categoria',
@@ -118,77 +122,4 @@ class UpdateCategoryScreen extends HookWidget {
       ),
     );
   }
-}
-
-Widget _nameField({required TextEditingController controller}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 8,
-    children: [
-      _fieldLabel(text: 'Nome'),
-      TextField(
-        controller: controller,
-        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-        decoration: const InputDecoration(hintText: 'Nome da categoria'),
-      ),
-    ],
-  );
-}
-
-Widget _colorSelector({required ValueNotifier<Color> selectedColor}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 8,
-    children: [
-      _fieldLabel(text: 'Cor'),
-      CategoryColorPicker(
-        selectedColor: selectedColor.value,
-        onColorSelected: (color) => selectedColor.value = color,
-      ),
-    ],
-  );
-}
-
-Widget _iconSelector({required ValueNotifier<String> selectedIcon}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 8,
-    children: [
-      _fieldLabel(text: 'Ícone'),
-      CategoryIconPicker(
-        selectedIcon: selectedIcon.value,
-        onIconSelected: (icon) => selectedIcon.value = icon,
-      ),
-    ],
-  );
-}
-
-Widget _goalField({required TextEditingController controller}) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: 8,
-    children: [
-      _fieldLabel(text: 'Meta mensal'),
-      TextField(
-        controller: controller,
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-        decoration: const InputDecoration(
-          hintText: 'Nova meta',
-          prefixText: 'R\$ ',
-        ),
-      ),
-    ],
-  );
-}
-
-Widget _fieldLabel({required String text}) {
-  return Text(
-    text,
-    style: const TextStyle(
-      fontSize: 16,
-      fontWeight: FontWeight.w700,
-      color: Color(0xFF6D6D6D),
-    ),
-  );
 }

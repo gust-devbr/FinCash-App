@@ -20,6 +20,9 @@ class ProfileScreen extends HookWidget {
     final userQuery = useUserQuery();
     final logoutMutation = useLogoutMutation();
 
+    void onNavigate({required String route, Object? arguments}) =>
+        Navigator.of(context).pushNamed(route, arguments: arguments);
+
     Future<void> handleLogout() async {
       try {
         await logoutMutation.mutateAsync(null);
@@ -40,23 +43,22 @@ class ProfileScreen extends HookWidget {
       }
     }
 
-    final List<Map<String, dynamic>> accountItems = [
-      {
-        'icon': Icons.account_circle_outlined,
-        'label': 'Dados da conta',
-        'onPressed': () => Navigator.of(context).pushNamed("/account"),
-      },
-      {
-        'icon': Icons.category,
-        'label': 'Categorias',
-        'onPressed': () =>
-            Navigator.of(context).pushNamed("/home", arguments: 2),
-      },
-      {
-        'icon': Icons.lock_outline,
-        'label': 'Segurança',
-        'onPressed': () => Navigator.of(context).pushNamed("/security"),
-      },
+    final List<AccountItem> accountItems = [
+      AccountItem(
+        icon: Icons.account_circle_outlined,
+        label: 'Dados da conta',
+        onPressed: () => onNavigate(route: '/account'),
+      ),
+      AccountItem(
+        icon: Icons.category_outlined,
+        label: 'Categorias',
+        onPressed: () => onNavigate(route: '/home', arguments: 2),
+      ),
+      AccountItem(
+        icon: Icons.lock_outlined,
+        label: 'Segurança',
+        onPressed: () => onNavigate(route: '/security'),
+      ),
     ];
 
     return Scaffold(
@@ -99,10 +101,9 @@ class ProfileScreen extends HookWidget {
                         final item = accountItems[index];
 
                         return AccountItem(
-                          icon: item['icon'],
-                          label: item['label'],
-                          onPressed: item['onPressed'],
-                          colorScheme: Theme.of(context).colorScheme,
+                          icon: item.icon,
+                          label: item.label,
+                          onPressed: item.onPressed,
                         );
                       },
                     ),
