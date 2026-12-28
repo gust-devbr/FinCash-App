@@ -92,10 +92,10 @@ class AuthService {
   }
 
   String get platform {
-    if (Platform.isAndroid) return 'ANDROID';
-    if (Platform.isIOS) return 'IOS';
-    if (Platform.isWindows) return 'WINDOWS';
-    if (Platform.isMacOS) return 'MACOS';
-    return 'UNKNOWN';
+    if (Platform.isAndroid) return 'android';
+    if (Platform.isIOS) return 'ios';
+    if (Platform.isWindows) return 'windows';
+    if (Platform.isMacOS) return 'macos';
+    return 'unknown';
   }
 }
